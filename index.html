@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Joker Team | Развлекательный контент</title>
+  <!-- Подключение шрифта Google Fonts для современного стиля -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Font Awesome 6 (бесплатные иконки) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #0b0a0f;
+      font-family: 'Inter', 'Space Grotesk', sans-serif;
+      color: #ededf2;
+      line-height: 1.5;
+      scroll-behavior: smooth;
+    }
+
+    /* декоративный градиентный фон */
+    .bg-glow {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -2;
+      background: radial-gradient(circle at 10% 20%, rgba(100, 40, 140, 0.2), rgba(0, 0, 0, 0.9));
+    }
+
+    .bg-glow::before {
+      content: '';
+      position: absolute;
+      width: 200%;
+      height: 200%;
+      top: -50%;
+      left: -50%;
+      background: radial-gradient(ellipse at 30% 40%, rgba(210, 70, 190, 0.15), transparent 60%);
+      animation: slowShift 20s infinite alternate;
+    }
+
+    @keyframes slowShift {
+      0% { transform: translate(0, 0); opacity: 0.6; }
+      100% { transform: translate(5%, 5%); opacity: 1; }
+    }
+
+    /* контейнер */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* хедер с логотипом и названием */
+    .hero {
+      text-align: center;
+      margin-bottom: 3.5rem;
+      padding-top: 1rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(210, 70, 190, 0.4);
+      border-radius: 100px;
+      padding: 0.5rem 1.2rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      color: #e2b3ff;
+      margin-bottom: 1.5rem;
+    }
+
+    .badge i {
+      font-size: 1rem;
+    }
+
+    h1 {
+      font-size: clamp(2.8rem, 8vw, 5rem);
+      font-weight: 800;
+      background: linear-gradient(135deg, #FFFFFF, #d9a7ff, #b63eff);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+      text-shadow: 0 2px 10px rgba(182, 62, 255, 0.2);
+    }
+
+    .tagline {
+      font-size: 1.2rem;
+      max-width: 600px;
+      margin: 0 auto;
+      color: #b9b3ce;
+      font-weight: 400;
+      border-bottom: 1px dashed rgba(182, 62, 255, 0.4);
+      display: inline-block;
+      padding-bottom: 6px;
+    }
+
+    /* описание команды */
+    .about {
+      background: rgba(20, 18, 28, 0.7);
+      backdrop-filter: blur(10px);
+      border-radius: 2rem;
+      padding: 2rem;
+      margin: 2.5rem 0 3rem;
+      border: 1px solid rgba(210, 70, 190, 0.2);
+      box-shadow: 0 20px 35px -12px rgba(0,0,0,0.4);
+      transition: all 0.2s ease;
+    }
+
+    .about h2 {
+      font-size: 1.8rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 1rem;
+    }
+
+    .about h2 i {
+      color: #d946ef;
+      font-size: 1.8rem;
+    }
+
+    .about p {
+      font-size: 1.1rem;
+      color: #cfc9e6;
+      margin-bottom: 0.5rem;
+    }
+
+    .highlight {
+      color: #e5a9ff;
+      font-weight: 500;
+    }
+
+    /* сетка участников */
+    .team-section {
+      margin: 3.5rem 0;
+    }
+
+    .section-title {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      border-left: 4px solid #d946ef;
+      padding-left: 1.2rem;
+    }
+
+    .section-title span {
+      background: linear-gradient(120deg, #f0e6ff, #c084fc);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+    }
+
+    .member-card {
+      background: rgba(18, 16, 26, 0.7);
+      backdrop-filter: blur(8px);
+      border-radius: 1.8rem;
+      padding: 1.8rem 1.5rem;
+      text-align: center;
+      border: 1px solid rgba(128, 90, 210, 0.3);
+      transition: transform 0.25s ease, border-color 0.2s;
+      box-shadow: 0 15px 30px -10px rgba(0,0,0,0.5);
+    }
+
+    .member-card:hover {
+      transform: translateY(-6px);
+      border-color: #d946ef;
+      background: rgba(30, 25, 45, 0.8);
+    }
+
+    .member-avatar {
+      width: 110px;
+      height: 110px;
+      background: linear-gradient(145deg, #2c233f, #1a142e);
+      border-radius: 50%;
+      margin: 0 auto 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.2rem;
+      font-weight: bold;
+      color: #e9c5ff;
+      border: 2px solid #ad5eff;
+      box-shadow: 0 10px 20px -5px rgba(0,0,0,0.5);
+    }
+
+    .member-name {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+
+    .member-role {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-weight: 600;
+      color: #c27eff;
+      margin-bottom: 0.6rem;
+    }
+
+    .member-nick {
+      font-family: monospace;
+      font-size: 1.1rem;
+      background: rgba(0,0,0,0.4);
+      display: inline-block;
+      padding: 0.2rem 0.9rem;
+      border-radius: 40px;
+      color: #f0c6ff;
+      margin-top: 0.5rem;
+      font-weight: 500;
+    }
+
+    .member-nick i {
+      font-size: 0.8rem;
+      margin-right: 4px;
+      color: #b77eff;
+    }
+
+    /* карточка для MAX канала */
+    .channel-block {
+      margin: 3.5rem 0 2rem;
+      background: linear-gradient(115deg, rgba(70, 30, 110, 0.6), rgba(30, 20, 50, 0.8));
+      border-radius: 2rem;
+      padding: 2rem;
+      text-align: center;
+      border: 1px solid rgba(210, 70, 190, 0.5);
+      backdrop-filter: blur(8px);
+    }
+
+    .channel-block h3 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .channel-block p {
+      color: #cbb8f0;
+      margin-bottom: 1.5rem;
+    }
+
+    .btn-max {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: #000000aa;
+      backdrop-filter: blur(12px);
+      border: 1.5px solid #e06eff;
+      padding: 0.9rem 2rem;
+      border-radius: 60px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: white;
+      text-decoration: none;
+      transition: all 0.2s;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+
+    .btn-max i {
+      font-size: 1.3rem;
+    }
+
+    .btn-max:hover {
+      background: #d946efcc;
+      border-color: #ffffff;
+      transform: scale(1.02);
+      box-shadow: 0 8px 25px rgba(217, 70, 239, 0.4);
+    }
+
+    /* футер */
+    .footer {
+      margin-top: 4rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #7b73a0;
+      border-top: 1px solid rgba(128, 90, 210, 0.3);
+      padding-top: 2rem;
+    }
+
+    /* адаптив */
+    @media (max-width: 680px) {
+      .container {
+        padding: 1.5rem 1rem 3rem;
+      }
+      .member-name {
+        font-size: 1.3rem;
+      }
+      .about h2 {
+        font-size: 1.4rem;
+      }
+      .btn-max {
+        padding: 0.7rem 1.4rem;
+        font-size: 1rem;
+      }
+      .team-grid {
+        gap: 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="bg-glow"></div>
+<div class="container">
+  <div class="hero">
+    <div class="badge">
+      <i class="fas fa-mask"></i> <span>#JOKER_CREW</span> <i class="fas fa-star-of-life"></i>
+    </div>
+    <h1>JOKER TEAM</h1>
+    <div class="tagline">«Развлекательный контент вне правил»</div>
+  </div>
+
+  <div class="about">
+    <h2><i class="fas fa-dice-d6"></i> Кто мы?</h2>
+    <p><span class="highlight">Joker Team</span> — это энергичное комьюнити креаторов, которые создают яркий, смешной и непредсказуемый развлекательный контент. Мы объединяем идеи, юмор и творчество, чтобы дарить эмоции и улыбки. Наша цель — ломать шаблоны и показывать, что контент может быть качественным, дерзким и искренним одновременно.</p>
+    <p style="margin-top: 10px">🎭 Стримы, челленджи, коллабы, мемы и уникальный вайб — всё это <strong>Joker Team</strong>. Присоединяйся к нашему безумному карнавалу!</p>
+  </div>
+
+  <div class="team-section">
+    <div class="section-title">
+      <span>🎭 Наша команда</span>
+    </div>
+    <div class="team-grid">
+      <!-- Карточка Главы -->
+      <div class="member-card">
+        <div class="member-avatar">
+          <i class="fas fa-crown" style="font-size: 3rem; color: #ffd966;"></i>
+        </div>
+        <div class="member-name">Фролова Виктория</div>
+        <div class="member-role">Глава / Лидер</div>
+        <div class="member-nick"><i class="fab fa-twitch"></i> dudka</div>
+        <p style="margin-top: 14px; font-size: 0.9rem;">Стратег, вдохновитель и главный архитектор безумия. Зажигает идеями и ведёт команду к вершинам.</p>
+      </div>
+      <!-- Карточка Менеджер Дмитрий -->
+      <div class="member-card">
+        <div class="member-avatar">
+          <i class="fas fa-chart-line" style="font-size: 2.8rem; color: #78ffb6;"></i>
+        </div>
+        <div class="member-name">Фролов Дмитрий</div>
+        <div class="member-role">Менеджер</div>
+        <div class="member-nick"><i class="fas fa-gamepad"></i> forsak</div>
+        <p style="margin-top: 14px; font-size: 0.9rem;">Организатор процессов, PR и железная логистика. Благодаря ему всё работает как часы.</p>
+      </div>
+      <!-- Карточка Дарья -->
+      <div class="member-card">
+        <div class="member-avatar">
+          <i class="fas fa-heart" style="font-size: 2.8rem; color: #ff91c0;"></i>
+        </div>
+        <div class="member-name">Тимаева Дарья</div>
+        <div class="member-role">Креативный продюсер</div>
+        <div class="member-nick"><i class="fas fa-tomato"></i> tomatik</div>
+        <p style="margin-top: 14px; font-size: 0.9rem;">Генератор вирусных форматов и авторского юмора. Отвечает за настроение и стиль.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Промо-блок MAX канал -->
+  <div class="channel-block">
+    <h3><i class="fab fa-telegram-plane"></i> Наш MAX канал</h3>
+    <p>🔥 Ещё больше контента, эксклюзивные закулисы, розыгрыши и живое общение. Подписывайся, чтобы не пропустить джокер-движ!</p>
+    <a href="https://max.ru/join/RUA8m0JYqUDP0JPYG2-BpuZFLFlqKeSQnPl6Q76j6F8" target="_blank" rel="noopener noreferrer" class="btn-max">
+      <i class="fas fa-link"></i> Присоединиться в MAX <i class="fas fa-arrow-right"></i>
+    </a>
+    <p style="font-size: 0.75rem; margin-top: 1.2rem; opacity: 0.7;">*Переходи по ссылке, чтобы стать частью комьюнити Joker Team</p>
+  </div>
+
+  <!-- дополнительный блок с контентом / цитата -->
+  <div style="margin: 2.5rem 0 0; display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+    <div style="background: rgba(0,0,0,0.3); border-radius: 60px; padding: 0.5rem 1.5rem;">
+      <i class="fas fa-video" style="margin-right: 8px; color:#d48aff;"></i> Контент каждый уикенд
+    </div>
+    <div style="background: rgba(0,0,0,0.3); border-radius: 60px; padding: 0.5rem 1.5rem;">
+      <i class="fas fa-users" style="margin-right: 8px; color:#d48aff;"></i> Интерактив и стримы
+    </div>
+  </div>
+
+  <div class="footer">
+    <i class="far fa-copyright"></i> Joker Team — развлекательный контент с душой. Все права на улыбки защищены. <br> 
+    Глава: Виктория (dudka) | Менеджмент: Дмитрий (forsak) | Креатив: Дарья (tomatik)
+  </div>
+</div>
+
+<!-- небольшой скрипт для динамического года (опционально) и легкий эффект появления -->
+<script>
+  // просто добавляем небольшую интерактивность — меняем иконку при наведении на карточки,
+  // но в основном статика. Год в футере, если захотим актуализировать.
+  const footerYear = document.querySelector('.footer');
+  if(footerYear) {
+    const currentYear = new Date().getFullYear();
+    // не перезаписывая текст, добавим год рядом (аккуратно)
+    const copyrightSpan = document.createElement('span');
+    copyrightSpan.style.display = 'block';
+    copyrightSpan.style.marginTop = '6px';
+    copyrightSpan.style.fontSize = '0.7rem';
+    copyrightSpan.innerHTML = `✦ ${currentYear} Joker Team ✦`;
+    footerYear.appendChild(copyrightSpan);
+  }
+
+  // плавное появление элементов при скролле? опционально: простой Intersection Observer для мягкого эффекта
+  const cards = document.querySelectorAll('.member-card, .about, .channel-block');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0px)';
+      }
+    });
+  }, { threshold: 0.1 });
+  cards.forEach(card => {
+    card.style.opacity = '0';
+    card.style.transform = 'translateY(18px)';
+    card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+    observer.observe(card);
+  });
+  // также добавим для hero
+  const hero = document.querySelector('.hero');
+  if(hero) {
+    hero.style.opacity = '0';
+    hero.style.transform = 'translateY(10px)';
+    hero.style.transition = 'opacity 0.6s ease 0.1s, transform 0.5s ease';
+    setTimeout(() => {
+      hero.style.opacity = '1';
+      hero.style.transform = 'translateY(0)';
+    }, 100);
+  }
+  // и для заголовков
+  const secTitles = document.querySelectorAll('.section-title');
+  secTitles.forEach(title => {
+    title.style.opacity = '0';
+    title.style.transform = 'translateX(-8px)';
+    title.style.transition = 'opacity 0.4s ease 0.2s, transform 0.4s ease';
+    setTimeout(() => {
+      title.style.opacity = '1';
+      title.style.transform = 'translateX(0)';
+    }, 200);
+  });
+</script>
+</body>
+</html>
