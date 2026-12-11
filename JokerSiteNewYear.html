@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JOKER TEAM</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700;900&display=swap');
+
+        :root {
+            --bg-color: #05030a;
+            --card-bg: rgba(22, 16, 41, 0.6);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --accent-cyan: #2dd4bf;
+            --accent-purple: #a855f7;
+            --accent-pink: #ec4899;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(76, 29, 149, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 50% 100%, rgba(15, 23, 42, 0.8) 0%, transparent 50%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Звездный фон */
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: 
+                radial-gradient(1px 1px at 10% 20%, white, transparent),
+                radial-gradient(1px 1px at 30% 50%, white, transparent),
+                radial-gradient(2px 2px at 70% 30%, white, transparent),
+                radial-gradient(1px 1px at 90% 80%, white, transparent),
+                radial-gradient(1.5px 1.5px at 40% 90%, white, transparent),
+                radial-gradient(1px 1px at 80% 10%, white, transparent),
+                radial-gradient(2px 2px at 15% 70%, white, transparent);
+            background-size: 200px 200px;
+            opacity: 0.3;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        /* Канвас для снега */
+        #snow-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none; /* Пропускает клики сквозь снег */
+            z-index: -1;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* --- Шапка --- */
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+            font-size: 12px;
+            font-weight: 500;
+            color: #93c5fd;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+        }
+
+        h1 {
+            font-size: 48px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            background: linear-gradient(to right, #a855f7, #3b82f6, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            text-shadow: 0 0 30px rgba(168, 85, 247, 0.3);
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        /* --- Общие стили карточек --- */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 24px;
+            backdrop-filter: blur(10px);
+        }
+
+        /* --- Таймер --- */
+        .countdown-card {
+            text-align: center;
+        }
+
+        .countdown-title {
+            color: var(--accent-cyan);
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .countdown-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.5;
+        }
+
+        .timer {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .timer-block {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 12px 16px;
+            min-width: 70px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .timer-num {
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .timer-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        /* --- Кто мы --- */
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .about-text {
+            font-size: 13px;
+            line-height: 1.6;
+            color: var(--text-muted);
+        }
+
+        /* --- Команда --- */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .team-card {
+            background: rgba(22, 16, 41, 0.8);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 20px 16px;
+            text-align: center;
+        }
+
+        .team-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 12px;
+            font-size: 20px;
+        }
+        
+        .icon-yellow { color: #facc15; border-color: rgba(250, 204, 21, 0.3); }
+        .icon-teal { color: #2dd4bf; border-color: rgba(45, 212, 191, 0.3); }
+        .icon-pink { color: #f472b6; border-color: rgba(244, 114, 182, 0.3); }
+
+        .team-name {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .team-role {
+            font-size: 10px;
+            color: var(--accent-purple);
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .team-tag {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            display: inline-block;
+        }
+
+        .team-desc {
+            font-size: 11px;
+            color: #64748b;
+            line-height: 1.4;
+        }
+
+        /* --- MAX канал --- */
+        .max-card {
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        .max-title {
+            color: #60a5fa;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .max-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .btn-max {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(90deg, #2dd4bf 0%, #8b5cf6 100%);
+            color: white;
+            text-decoration: none;
+            padding: 12px 32px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: transform 0.2s, filter 0.2s;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+        }
+
+        .btn-max:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+        }
+
+        .max-subtext {
+            font-size: 10px;
+            color: #475569;
+            margin-top: 12px;
+        }
+
+        /* --- Футер --- */
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .footer-tags {
+            display: flex;
+            gap: 10px;
+        }
+
+        .footer-tag {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .copyright {
+            font-size: 10px;
+            color: #334155;
+            line-height: 1.6;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .team-grid {
+                grid-template-columns: 1fr;
+            }
+            h1 {
+                font-size: 32px;
+            }
+            .timer {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Канвас для снега -->
+    <canvas id="snow-canvas"></canvas>
+
+    <div class="container">
+        
+        <!-- Шапка -->
+        <header class="header">
+            <div class="badge">❄️ WINTER UPDATE ❄️</div>
+            <h1>JOKER TEAM</h1>
+            <p class="subtitle">«Развлекательный контент вне правил»</p>
+        </header>
+
+        <!-- Таймер -->
+        <div class="card countdown-card">
+            <div class="countdown-title">🎄 С наступающим Новым Годом! 🎄</div>
+            <p class="countdown-desc">До боя курантов осталось совсем немного. Готовьте оливье, загадывайте желания, а мы подготовили радость вас контентом!</p>
+            <div class="timer">
+                <div class="timer-block">
+                    <div class="timer-num" id="days">00</div>
+                    <div class="timer-label">дней</div>
+                </div>
+                <div class="timer-block">
+                    <div class="timer-num" id="hours">00</div>
+                    <div class="timer-label">часов</div>
+                </div>
+                <div class="timer-block">
+                    <div class="timer-num" id="minutes">00</div>
+                    <div class="timer-label">минут</div>
+                </div>
+                <div class="timer-block">
+                    <div class="timer-num" id="seconds">00</div>
+                    <div class="timer-label">секунд</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Кто мы -->
+        <div class="card">
+            <div class="section-title">💎 Кто мы?</div>
+            <p class="about-text">
+                Joker Team — это энергичные комьюнити креаторов, которые создают яркий, смешной и непредсказуемый развлекательный контент. Мы объединены идеей, юмор и творчество, чтобы дарить эмоции и улыбки. <br><br>
+                ⚡️ Стримы, челленджи, коллабы, мемы и уникальный вайб — всё это Joker Team. Присоединяйся к нашему безумному карнавалу!
+            </p>
+        </div>
+
+        <!-- Наша команда -->
+        <div>
+            <div class="section-title">👥 Наша команда</div>
+            <div class="team-grid">
+                <!-- Карточка 1 -->
+                <div class="team-card">
+                    <div class="team-icon icon-yellow">👑</div>
+                    <div class="team-name">Фролова Виктория</div>
+                    <div class="team-role">ГЛАВА / ЛИДЕР</div>
+                    <div class="team-tag">daika</div>
+                    <p class="team-desc">Стратег, вдохновитель и главный движок команды. Задает тон, ведет команду к вершинам.</p>
+                </div>
+                <!-- Карточка 2 -->
+                <div class="team-card">
+                    <div class="team-icon icon-teal">☑️</div>
+                    <div class="team-name">Фролов Дмитрий</div>
+                    <div class="team-role">МЕНЕДЖЕР</div>
+                    <div class="team-tag">foz1k</div>
+                    <p class="team-desc">Организатор процессов, PR и завязи контента. Следит, чтобы всё работало как часы.</p>
+                </div>
+                <!-- Карточка 3 -->
+                <div class="team-card">
+                    <div class="team-icon icon-pink">❤️</div>
+                    <div class="team-name">Тимаева Дарья</div>
+                    <div class="team-role">КРЕАТИВНЫЙ ПРОДЮСЕР</div>
+                    <div class="team-tag">tima1k</div>
+                    <p class="team-desc">Генератор вирусных форматов и авторского вайба. Отвечает за настроение и стиль.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAX Канал -->
+        <div class="card max-card">
+            <div class="max-title">🌐 Наш MAX канал</div>
+            <p class="max-desc">Ещё больше контента, эксклюзивные закулисья, розыгрыши и живое общение. Подписывайся, чтобы не пропустить джокер-джем!</p>
+            
+            <!-- Кнопка с вашей ссылкой -->
+            <a href="https://max.ru/join/VF6Ukvywse6rdDgWK8WqB68r8ht0wOEf6SCbaWsijvU" target="_blank" class="btn-max">
+                🚀 Присоединиться в MAX
+            </a>
+            
+            <div class="max-subtext">«Перейди по ссылке, чтобы стать частью комьюнити Joker Team»</div>
+        </div>
+
+        <!-- Футер -->
+        <footer class="footer">
+            <div class="footer-tags">
+                <span class="footer-tag">📅 Контент каждый уикенд</span>
+                <span class="footer-tag">🎮 Интерактивы и стримы</span>
+            </div>
+            <p class="copyright">
+                © Joker Team — развлекательный контент с душой. Все права и удача защищены.<br>
+                Глава: Виктория (daika) • Менеджер: Дима (foz1k) • Креатив: Даша (tima1k)<br>
+                • 2024 Joker Team •
+            </p>
+        </footer>
+
+    </div>
+
+    <!-- Скрипты -->
+    <script>
+        // --- 1. Таймер ---
+        function updateTimer() {
+            const now = new Date();
+            let nextYear = now.getFullYear() + 1;
+            let newYearDate = new Date(`January 1, ${nextYear} 00:00:00`).getTime();
+            
+            if (now.getMonth() === 0 && now.getDate() === 1 && now.getHours() < 1) {
+                newYearDate = new Date(`January 1, ${now.getFullYear()} 00:00:00`).getTime();
+            }
+
+            const distance = newYearDate - now.getTime();
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById("days").innerText = days < 10 ? "0" + days : days;
+            document.getElementById("hours").innerText = hours < 10 ? "0" + hours : hours;
+            document.getElementById("minutes").innerText = minutes < 10 ? "0" + minutes : minutes;
+            document.getElementById("seconds").innerText = seconds < 10 ? "0" + seconds : seconds;
+        }
+
+        setInterval(updateTimer, 1000);
+        updateTimer();
+
+        // --- 2. Падающий снег ---
+        const canvas = document.getElementById('snow-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+
+        // Устанавливаем размеры канваса
+        function setCanvasSize() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+        setCanvasSize();
+        window.addEventListener('resize', setCanvasSize);
+
+        // Настройки снежинок
+        const snowflakes = [];
+        const maxSnowflakes = width / 10; // Количество снежинок зависит от ширины экрана
+
+        class Snowflake {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.radius = Math.random() * 2.5 + 1; // Размер от 1 до 3.5
+                this.speedY = Math.random() * 1 + 0.5; // Скорость падения
+                this.speedX = Math.random() * 1 - 0.5; // Снос вбок
+                this.opacity = Math.random() * 0.5 + 0.3; // Прозрачность
+            }
+
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+
+                // Если снежинка упала за экран, поднимаем её наверх
+                if (this.y > height) {
+                    this.y = -10;
+                    this.x = Math.random() * width;
+                }
+                // Если снежинка улетела за край, возвращаем её с другой стороны
+                if (this.x > width) {
+                    this.x = -10;
+                } else if (this.x < -10) {
+                    this.x = width + 10;
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+                ctx.fill();
+            }
+        }
+
+        // Создаем снежинки
+        for (let i = 0; i < maxSnowflakes; i++) {
+            snowflakes.push(new Snowflake());
+        }
+
+        // Анимация
+        function animateSnow() {
+            ctx.clearRect(0, 0, width, height); // Очищаем холст
+
+            snowflakes.forEach(flake => {
+                flake.update();
+                flake.draw();
+            });
+
+            requestAnimationFrame(animateSnow);
+        }
+
+        animateSnow();
+    </script>
+</body>
+</html>
